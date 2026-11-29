@@ -37,6 +37,12 @@ const lineText = (item) =>
 
 const isMotLine = (item) => /\bmot\b/.test(lineText(item));
 
+function bookingArrangement(job) {
+  if (job.bookingMode === "drop") return "All-day drop-off at 08:30, collect by 17:00";
+  if (job.bookingMode === "tyre-day") return "Tyre fitting day, time to be confirmed";
+  return job.time || "";
+}
+
 export default function Orders() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -425,9 +431,9 @@ useEffect(() => {
     const message = `${selected.name || ""} - ${selected.registration || ""} - ${
       selected.service || ""
     } booked for ${selected.date || ""} - Time ${
-      selected.time || ""
-    }.${arrivalTime && arrivalTime !== selected.time ? ` Please have the vehicle here for ${arrivalTime}.` : ""}${
-      serviceTime ? ` Service is scheduled for ${serviceTime}, subject to the MOT result.` : ""
+      bookingArrangement(selected)
+    }.${(!selected.bookingMode || selected.bookingMode === "timed") && arrivalTime && arrivalTime !== selected.time ? ` Please have the vehicle here for ${arrivalTime}.` : ""}${
+      serviceTime && (!selected.bookingMode || selected.bookingMode === "timed") ? ` Service is scheduled for ${serviceTime}, subject to the MOT result.` : ""
     }`;
 
     alert(`Pre-filled email text:\n\n${message}`);
@@ -455,7 +461,7 @@ Phone: ${selected.phone || ""}
 Email: ${selected.email || ""}
 Reg: ${selected.registration || ""}
 Date: ${selected.date || ""}
-Time: ${selected.time || ""}
+Booking: ${bookingArrangement(selected)}
 Status: ${selected.status || ""}
 
 Job:
@@ -637,7 +643,7 @@ Total: £${calculatedTotal.toFixed(2)}
                 <label>
                   Time
                   <input
-                    value={selected.time || ""}
+                    value={bookingArrangement(selected)}
                     readOnly
                     title="Use Edit booking to change the appointment with a capacity check"
                   />
